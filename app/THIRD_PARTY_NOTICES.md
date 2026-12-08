@@ -11,8 +11,8 @@ before use (`src/core/components.js`, pins in `src/core/component-pins.js`):
 | NVIDIA DLSS SR / RR / FG (`nvngx_dlss*.dll`) | https://github.com/NVIDIA/DLSS (release tags, `lib/Windows_x86_64/rel`) | NVIDIA Authenticode signature, file version = tag, SHA-256 for v310.9.16 |
 | NVIDIA Streamline 2.13 (`sl.*.dll`) | https://github.com/RankFTW/rhi-repo/releases (streamline-2.13.0.0) | archive + per-file SHA-256, NVIDIA signature |
 | DLSS 5 model (`nvngx_dlssnr.dll`) 310.9.16, NVIDIA original | https://github.com/RankFTW/rhi-repo/releases (dlssnr-310.9.16-nvidia), or imported by the user | archive + file SHA-256, NVIDIA signature, product "NVIDIA DLSSNR", version >= 310.8 |
-| GITC Uplift 2.0.0 (MIT, ghostinthecamera) | https://github.com/ghostinthecamera/GITC-Uplift/releases (v2.0.0) - downloaded when a game is set up on the GITC Uplift route | archive + per-file SHA-256 |
-| OptiScaler F5 0.1.38 + vendor-neutral DLSS 5 port (AMD / Intel route, GPL-3.0) | https://github.com/janblade/OptiScaler-F5-DLSSNR-Multipass/releases (v0.1.38) - downloaded only when a game is set up on an AMD/Intel GPU | archive SHA-256 (GitHub digest) + per-file SHA-256 of the port |
+| GITC Uplift 2.1.0 (MIT, ghostinthecamera) | https://github.com/ghostinthecamera/GITC-Uplift/releases (v2.1.0) - downloaded when a game is set up on the GITC Uplift route | archive + per-file SHA-256 |
+| OptiScaler F5 0.1.42 + vendor-neutral DLSS 5 port (AMD / Intel route, GPL-3.0) | https://github.com/janblade/OptiScaler-F5-DLSSNR-Multipass/releases (v0.1.42) - downloaded only when a game is set up on an AMD/Intel GPU | archive SHA-256 (GitHub digest) + per-file SHA-256 of the port |
 | Optional: DLSS 5 model for RTX 20/30/40 (`310.8.SF-v2`, community-modified NVIDIA DLL) | https://github.com/RankFTW/rhi-repo/releases (dlssnr-310.8.SF-v2) - only after the user confirms a warning | archive + file SHA-256; not NVIDIA-signed (modified) |
 | RenoDX DLSS5 8.5.0-rc10 / DLSS Tool SF 26.1025.0009 | https://github.com/RankFTW/rhi-repo/releases | archive + file SHA-256 |
 | DLSS5-Feeder 2.0.0 | https://github.com/jlrouzies-fr/DLSS5-Feeder/releases | archive + per-file SHA-256 |

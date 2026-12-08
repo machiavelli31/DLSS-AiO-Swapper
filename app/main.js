@@ -1113,7 +1113,7 @@ ipcMain.handle('optiscaler-builds', async (_event, dir) => (await gpuModeReady()
   // are one project's versions and one is another fork entirely, so a bare
   // number would read as "older" when it is neither older nor newer.
   builds: optiscaler.RELEASES.map((r) => ({ version: r.version, label: r.label || r.version })),
-  current: (loadState().optiscalerVersion || {})[path.resolve(String(dir || '')).toLowerCase()] || optiscaler.RELEASE.version
+  current: optiscaler.releaseFor((loadState().optiscalerVersion || {})[path.resolve(String(dir || '')).toLowerCase()]).version
 }));
 
 ipcMain.handle('set-optiscaler-build', (_event, dir, version) => {
@@ -2025,6 +2025,12 @@ function gameUpdates(dir, sources) {
   return out.length ? { manifest, files: out } : null;
 }
 ipcMain.handle('update-all-games', (_event, dryRun) => exclusiveMutation(async () => {
+  // Games on the Uplift route still carry an older Uplift build (#22: 2.0.0
+  // was retired by its author). Fetch the pinned release first so the swap
+  // below has something to swap in; offline it is simply skipped.
+  if (lastGames.some((g) => { try { return (backends.readManifest(g.dir) || {}).route === 'uplift'; } catch { return false; } })) {
+    try { await uplift.ensure(app.getPath('userData')); } catch { /* offline: nothing to update from */ }
+  }
   const sources = updatableSources();
   if (!sources || !sources.size) return { ok: false, code: 'errNoPayload' };
   const games = [];

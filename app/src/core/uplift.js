@@ -14,14 +14,16 @@ const crypto = require('crypto');
 const extractZip = require('extract-zip');
 const { fetchVerified, cached } = require('./runtime-components');
 
+// 2.1.0: the author deleted 2.0.0's files ("retired, should not be used"), so
+// the 2.0.0 pin could no longer be downloaded (#22).
 const RELEASE = Object.freeze({
-  version: '2.0.0',
-  url: 'https://github.com/ghostinthecamera/GITC-Uplift/releases/download/v2.0.0/GITC-Uplift-2.0.0.zip',
-  sha256: '1eac38a62339e993cc98fd4f4773dd8a327b098b47c4d21fc070a9d3d6aac255',
+  version: '2.1.0',
+  url: 'https://github.com/ghostinthecamera/GITC-Uplift/releases/download/v2.1.0/GITC-Uplift-2.1.0.zip',
+  sha256: 'f10f4a6d5f6c1b41b19971172d5b69d26cad5ad70afa1e2c2d433097672d73e9',
   files: Object.freeze({
-    'Addons/gitc-uplift.addon64': 'fa18fbbc2f67e31cde2d25b585b78c9d8359566eb916ea44e02fa54277eb40c2',
-    'Addons/gitc-uplift.addon32': 'baec0d6d78a0503ff0bb175f4bd2b1a1fb443887bdd7758115a3b261b5396a71',
-    'Addons/gitc-uplift-helper64.exe': '9c593aefee8db43f6d1d971666a1eb3564eed59d1c9b0cdfbc6d1b671de697f6',
+    'Addons/gitc-uplift.addon64': 'c8e0dc29acf9165e47f4e94a7bdb2ef8ede78bab11a11d8b0ded2e81c29507eb',
+    'Addons/gitc-uplift.addon32': 'df17d51445aec1eb49a625f34467988ad2fc6937f74e32a77424a09da915e445',
+    'Addons/gitc-uplift-helper64.exe': '95709062c8d34477c66c54018117d79291e2629fffdb6482a094a4baf14f1847',
     'Shaders/Uplift.fx': '488512e79ab257b67499bba4351815ccf92f3eef257a39a67cddc9a43c8c7e43',
     'Shaders/UpliftMask.fx': '98c3bfb871d67a6d1ec3a492305b21b45ef46a1667b87060de1823e36bc0c2d2',
     LICENSE: '473efa28b19a41453e5738019260d4e486b86aa7dfb4a14f9e6a59d53f6360aa',
@@ -31,7 +33,13 @@ const RELEASE = Object.freeze({
 
 // Every Uplift file this app has ever installed - Update installed DLSS 5
 // only swaps a game's copy when it is one of these (never a hand-placed build).
-const SHIPPED = Object.freeze(Object.values(RELEASE.files));
+const SHIPPED = Object.freeze([
+  ...Object.values(RELEASE.files),
+  // 2.0.0 (3.0.15 - 3.0.17)
+  'fa18fbbc2f67e31cde2d25b585b78c9d8359566eb916ea44e02fa54277eb40c2',
+  'baec0d6d78a0503ff0bb175f4bd2b1a1fb443887bdd7758115a3b261b5396a71',
+  '9c593aefee8db43f6d1d971666a1eb3564eed59d1c9b0cdfbc6d1b671de697f6'
+]);
 
 const ADDON64 = 'gitc-uplift.addon64';
 const ADDON32 = 'gitc-uplift.addon32';

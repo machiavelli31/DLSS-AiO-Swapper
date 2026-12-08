@@ -114,7 +114,7 @@ The repository and the installer contain **not a single third-party DLL**. The a
 | dgVoodoo 2.87.6 | [dege-diosg/dgVoodoo2](https://github.com/dege-diosg/dgVoodoo2) | SHA-256 |
 | LumeniteFX shaders | [umar-afzaal/LumeniteFX](https://github.com/umar-afzaal/LumeniteFX) | pinned commit |
 | **DLSS 5 runtime `nvngx_dlssnr.dll` 310.9.16** (NVIDIA original) | [RankFTW/rhi-repo](https://github.com/RankFTW/rhi-repo/releases/tag/dlssnr-310.9.16-nvidia) – or import your own | SHA-256 (archive + DLL) + NVIDIA signature |
-| GITC Uplift 2.0.0 (route for games with or without DLSS) | [ghostinthecamera/GITC-Uplift](https://github.com/ghostinthecamera/GITC-Uplift) – downloaded on first use | SHA-256 (archive + every file) |
+| GITC Uplift 2.1.0 (route for games with or without DLSS) | [ghostinthecamera/GITC-Uplift](https://github.com/ghostinthecamera/GITC-Uplift) – downloaded on first use | SHA-256 (archive + every file) |
 | OptiScaler F5 + vendor-neutral DLSS 5 port (AMD / Intel only) | [janblade/OptiScaler-F5-DLSSNR-Multipass](https://github.com/janblade/OptiScaler-F5-DLSSNR-Multipass) | SHA-256 |
 | *Optional:* DLSS 5 model for RTX 20/30/40 (`310.8.SF-v2`, community-modified) | [RankFTW/rhi-repo](https://github.com/RankFTW/rhi-repo/releases/tag/dlssnr-310.8.SF-v2) – only after you confirm a warning | SHA-256 (archive + DLL); **not** NVIDIA-signed |
 

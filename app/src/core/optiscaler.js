@@ -49,12 +49,19 @@ const DIRECT = Object.freeze({
 // forced in, not yet on real AMD/Intel hardware: the route is experimental.
 const F5 = Object.freeze({
   forwarder: 'nvngx.dll_dlssnr.dll',
+  // Newer upstream splits FidelityFX's Vulkan DLL into loader/upscaler/FG.
+  libraries: Object.freeze([
+    'libxess.dll', 'libxess_dx11.dll', 'libxess_fg.dll', 'libxell.dll',
+    'amd_fidelityfx_loader_vk.dll', 'amd_fidelityfx_upscaler_vk.dll', 'amd_fidelityfx_framegeneration_vk.dll',
+    'amd_fidelityfx_upscaler_dx12.dll', 'amd_fidelityfx_loader_dx12.dll', 'amd_fidelityfx_framegeneration_dx12.dll',
+    'D3D12_OptiScaler/D3D12Core.dll'
+  ]),
   notes: 'INSTALL-DLSSNR.md',
   gpl: 'LICENSE',
   licenses: Object.freeze(['DirectX_LICENSE.txt', 'FidelityFX_v2_LICENSE.md', 'PeripheralWarp_LICENSE.txt', 'RenoDX_ATTRIBUTION.txt', 'XeSS_LICENSE.txt'])
 });
 const PORT = Object.freeze({
-  url: 'https://github.com/janblade/OptiScaler-F5-DLSSNR-Multipass/releases/download/v0.1.38/Optional-Vendor-Neutral-DLSS5-Forwarder.zip',
+  url: 'https://github.com/janblade/OptiScaler-F5-DLSSNR-Multipass/releases/download/v0.1.42/Optional-Vendor-Neutral-DLSS5-Forwarder.zip',
   sha256: '8a41f620e0c3f56fb6b617bb824b2099c5f04608f801ba1b4a7ca5c1f2674e96',
   files: Object.freeze({
     'nvngx.dll_dlssnr.dll': '9eddca0d5c1e347a94c1bef7908b43d915cd7e8787ce58c64eec152e23f1c267',
@@ -66,10 +73,10 @@ const PORT = Object.freeze({
   minModel: '310.9'
 });
 const F5_RELEASE = Object.freeze({
-  version: '0.1.38-f5',
-  label: '0.1.38 - F5 (janblade)',
-  url: 'https://github.com/janblade/OptiScaler-F5-DLSSNR-Multipass/releases/download/v0.1.38/v0.1.38-Optiscaler-F5.zip',
-  sha256: '2ef54757f94f9a9ffc489cecb187341677e5da0e5079450c1de50eb402c6d991',
+  version: '0.1.42-f5',
+  label: '0.1.42 - F5 (janblade)',
+  url: 'https://github.com/janblade/OptiScaler-F5-DLSSNR-Multipass/releases/download/v0.1.42/v0.1.42-Optiscaler-F5.zip',
+  sha256: '21c5eb20974e8f3f91f0907fd0ea801d0a1e3288a3b83dca0b96d12bca81daf9',
   layout: F5,
   port: PORT
 });
@@ -105,13 +112,18 @@ const RELEASES = Object.freeze([
 const RELEASE = RELEASES[0];
 // An unknown name resolves to the current build rather than failing: a state
 // file naming a version this app no longer carries must not stop an install.
-const releaseFor = (version) => RELEASES.find((r) => r.version === version) || RELEASE;
+// A game pinned to an older F5 build ("0.1.38-f5") stays on the F5 lineage:
+// only the newest F5 is carried, and falling back to Dagherbou's build would
+// switch it to another mod without asking.
+const releaseFor = (version) => RELEASES.find((r) => r.version === version) ||
+  (/-f5$/i.test(String(version || '')) ? F5_RELEASE : RELEASE);
 const LIBRARIES = [
   'libxess.dll', 'libxess_dx11.dll', 'libxess_fg.dll', 'libxell.dll',
   'amd_fidelityfx_vk.dll', 'amd_fidelityfx_upscaler_dx12.dll',
   'amd_fidelityfx_loader_dx12.dll', 'amd_fidelityfx_framegeneration_dx12.dll',
   'D3D12_OptiScaler/D3D12Core.dll'
 ];
+const librariesFor = (release) => (release && release.layout && release.layout.libraries) || LIBRARIES;
 // The GPL text is written under one name whichever build supplied it.
 const GPL_AS = 'OptiScaler/licenses/LICENSE.GPL-3.0.txt';
 function fail(code, message = code) { return Object.assign(new Error(message), { code }); }
@@ -125,7 +137,7 @@ function versionAtLeast(version, min) {
 }
 function validatePayload(root, release = RELEASE) {
   const layout = release.layout;
-  for (const rel of ['OptiScaler.dll', layout.forwarder, ...LIBRARIES.map(f => 'OptiScaler/' + f)].filter(Boolean)) {
+  for (const rel of ['OptiScaler.dll', layout.forwarder, ...librariesFor(release).map(f => 'OptiScaler/' + f)].filter(Boolean)) {
     if (pe.getBitness(safePath(root, rel)) !== 64) throw fail('errOptiPayload');
   }
   for (const rel of ['OptiScaler.ini', layout.notes, layout.gpl, ...layout.licenses.map(f => 'Licenses/' + f)].filter(Boolean)) {
@@ -211,7 +223,7 @@ function copyPlan(root, api, release = RELEASE, vendorNeutral = false) {
     ...(port ? [[path.relative(root, path.join(port, layout.forwarder)), layout.forwarder],
       [path.relative(root, path.join(port, 'nr_port.ini')), 'nr_port.ini'],
       [path.relative(root, path.join(port, 'README-Vendor-Neutral-Port.txt')), 'OptiScaler/README-Vendor-Neutral-Port.txt']] : []),
-    ...LIBRARIES.map(f => ['OptiScaler/' + f, 'OptiScaler/' + f]),
+    ...librariesFor(release).map(f => ['OptiScaler/' + f, 'OptiScaler/' + f]),
     ...layout.licenses.map(f => ['Licenses/' + f, 'OptiScaler/licenses/' + f]),
     [layout.gpl || 'OptiScaler-GPL-3.0.txt', GPL_AS],
     [layout.notes, 'OptiScaler/README-DLSSNR.txt']
@@ -245,7 +257,7 @@ function checkConflicts(gameDir, exePath, manifest, api) {
   }
   const pluginDir = path.join(exeDir, 'OptiScaler', 'plugins');
   if (fs.existsSync(pluginDir) && fs.readdirSync(pluginDir).some(f => /\.(dll|asi)$/i.test(f))) throw fail('errOptiConflict', 'Existing OptiScaler plugins need to be removed with their original installer first.');
-  for (const name of LIBRARIES) {
+  for (const name of new Set([...LIBRARIES, ...F5.libraries])) {
     const rel = path.relative(gameDir, path.join(exeDir, 'OptiScaler', name));
     if (!added.has(rel.toLowerCase()) && fs.existsSync(safePath(gameDir, rel))) throw fail('errOptiConflict', `Pre-existing OptiScaler component: ${rel}`);
   }
